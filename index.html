@@ -14,7 +14,84 @@
 @keyframes thinkPulse{from{opacity:.35}to{opacity:1;box-shadow:0 0 0 4px #f4c34d33}}
 #aiLast{font-size:13px;color:#e5c779;min-height:20px;margin:0 0 8px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.sq.ai-from .piece,#status.thinking:before{animation:none}}
-</style></head><body><main><header><div><small>Club local · 1.1</small><h1>Ajedrez</h1></div><div class="topmark">♞</div></header><div class="layout"><section><div id="status" role="status" aria-live="polite"></div><div id="aiLast" aria-live="polite"></div><div id="board" class="board" aria-label="Tablero de ajedrez"></div><div class="caption">Capturas de blancas</div><div id="whiteCapt" class="captured"></div><div class="caption">Capturas de negras</div><div id="blackCapt" class="captured"></div></section><aside class="panel"><h2>Configurar partida</h2><div class="controls"><label class="wide">Modo<select id="mode"><option value="ai">Contra la máquina</option><option value="local">Dos jugadores · local</option></select></label><label>Nivel<select id="level"><option value="1">Principiante</option><option value="2" selected>Intermedio</option><option value="3">Avanzado</option></select></label><label>Juegas con<select id="color"><option value="1">Blancas</option><option value="-1">Negras</option><option value="0">Aleatorio</option></select></label><button class="primary wide" id="new">Nueva partida</button><div class="buttons wide"><button id="undo">↶ Deshacer</button><button id="flip">⇅ Girar</button></div><button id="claim" class="wide" hidden>Reclamar tablas</button></div><hr style="border:0;border-top:1px solid #33473a;margin:20px 0"><h2>Movimientos</h2><div class="history" id="history"></div><p class="note">Toca una pieza y después una casilla marcada. La partida se guarda en este navegador. El modo local permite compartir el mismo dispositivo. Sin conexión a internet.</p></aside></div></main><dialog id="promotion"><h2>Promocionar peón</h2><div class="promos" id="promos"></div><button id="cancel" style="margin-top:12px">Cancelar</button></dialog><script>
+
+[hidden]{display:none!important}
+:root{color-scheme:dark;--accent:#c9dcab}
+body{background:radial-gradient(ellipse at 50% 12%,#25382b 0,#111b17 65%);min-height:100dvh}
+main{width:100%;max-width:100%;padding:clamp(10px,2.4vw,24px);margin:0 auto}
+.screen{width:100%;margin:auto}
+.home-screen{min-height:calc(100dvh - 48px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:28px;max-width:360px;padding:20px 10px}
+.home-logo{width:94px;height:94px;border:1px solid #536a4c;border-radius:26px;background:#24382a;display:grid;place-items:center;font-size:68px;color:var(--accent);line-height:1;box-shadow:0 12px 40px #0003}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#a7b6ac;margin:0 0 8px}
+.home-screen h1{font-size:clamp(42px,9vw,66px);letter-spacing:-3px;margin:0;font-weight:650}
+.home-screen .subtitle{font-size:14px;color:#a7b6ac;margin:8px 0 0}
+.home-actions{width:100%;display:grid;gap:10px}
+.home-actions button{min-height:50px;font-weight:650}
+.home-actions .secondary{background:transparent}
+.version{font-size:11px;color:#91a096;letter-spacing:1px}
+.game-screen{--board-size:min(100%,680px,max(240px,calc(100dvh - 156px)));width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.game-bar,.game-meta,.game-footer{width:var(--board-size);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.game-bar{min-height:40px}
+.game-bar .game-title{font-size:13px;font-weight:650;letter-spacing:.6px;color:#dce7d9}
+.game-bar .game-mode{color:#a7b6ac;font-size:11px;text-align:right}
+.icon-btn{background:transparent;border-color:transparent;min-height:42px;min-width:42px;padding:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.icon-btn:hover,.icon-btn:focus-visible{background:#283b2e;border-color:#445b49}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#status{padding:0;min-height:28px;font-size:14px}
+#aiLast{font-size:11px;margin:0;min-height:16px;text-align:center;max-width:100%}
+.game-screen .board{width:var(--board-size);border-width:3px;container-type:inline-size}
+.game-screen .sq{font-size:clamp(20px,11cqi,76px)}
+.game-footer{justify-content:center;min-height:40px}
+.result-link{font-size:13px;color:#c9dcab;background:transparent;border-color:transparent;padding:9px 14px;display:flex;align-items:center;gap:8px}
+.result-link.finished{background:#c9dcab;color:#17251b;border-color:#c9dcab;font-weight:700}
+.subscreen{max-width:440px;padding:12px 0 24px}
+.subscreen header{display:flex;gap:10px;justify-content:flex-start;margin:0 0 22px}
+.subscreen header h1{font-size:25px;letter-spacing:-.7px}
+.subscreen .panel{background:#1b2a22aa;border:1px solid #34463a;padding:20px}
+.subscreen .controls{grid-template-columns:1fr;gap:16px}
+.subscreen select{width:100%;min-height:44px}
+.subscreen .controls .wide{grid-column:auto}
+.menu-actions{display:grid;gap:10px}
+.menu-actions button{min-height:46px}
+.results-status{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 6px}
+.results-caption{font-size:13px;color:#a7b6ac;margin:0 0 18px}
+.results-captures{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.results-captures>div{background:#25382b;border-radius:8px;padding:10px;min-width:0}
+.results-captures .captured{overflow-wrap:anywhere;letter-spacing:0;font-size:21px}
+.results-screen .history{max-height:34dvh;min-height:32px}
+button.danger{color:#efb6ac;border-color:#77534b;background:transparent}
+@media(max-width:720px) and (orientation:portrait){main{padding:10px}.game-screen{--board-size:min(100%,max(240px,calc(100dvh - 140px)))}.home-screen{min-height:calc(100dvh - 20px)}.game-bar{min-height:36px}.game-screen{gap:6px}}
+@media(max-height:500px) and (orientation:landscape){main{padding:6px}.game-screen{--board-size:min(100%,max(200px,calc(100dvh - 22px)));display:grid;grid-template-columns:minmax(90px,1fr) var(--board-size) minmax(90px,1fr);grid-template-rows:auto auto 1fr;align-items:center;gap:8px}.game-screen .board{grid-column:2;grid-row:1/4}.game-bar{grid-column:1;grid-row:1;width:100%;flex-wrap:wrap;justify-content:flex-start}.game-meta{grid-column:1;grid-row:2;width:100%}.game-footer{grid-column:3;grid-row:1/3;width:100%;align-self:center}.game-screen #aiLast{grid-column:1;grid-row:3;align-self:start;text-align:left}.game-bar .game-mode{display:none}.home-screen{min-height:calc(100dvh - 12px);gap:12px}.home-logo{width:58px;height:58px;font-size:42px}.home-screen h1{font-size:38px}.home-actions button{min-height:40px}.subscreen{padding:4px 0}}
+</style></head><body><main>
+<section id="homeScreen" class="screen home-screen">
+  <div class="home-logo" aria-hidden="true">♞</div>
+  <div><p class="eyebrow">Club local</p><h1>Ajedrez</h1><p class="subtitle">Una partida, un movimiento cada vez.</p></div>
+  <div class="home-actions"><button class="primary" id="startGame">Start · Nueva partida</button><button id="resumeGame" hidden>Continuar partida</button><button class="secondary" id="homeConfig">⚙ Configuración</button></div>
+  <div class="version">VERSIÓN 1.2</div>
+</section>
+<section id="gameScreen" class="screen game-screen" hidden>
+  <div class="game-bar"><button class="icon-btn" id="pauseGame" aria-label="Pausa y menú" title="Pausa y menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><span class="game-title">AJEDREZ</span><span class="game-mode" id="gameMode"></span></div>
+  <div class="game-meta"><div id="status" role="status" aria-live="polite"></div><small id="moveCount"></small></div>
+  <div id="board" class="board" aria-label="Tablero de ajedrez"></div>
+  <div id="aiLast" aria-live="polite"></div>
+  <div class="game-footer"><button id="openResults" class="result-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4"/></svg><span id="resultsLabel">Resultado de la partida</span></button></div>
+</section>
+<section id="menuScreen" class="screen subscreen" hidden>
+  <header><button class="icon-btn" id="menuBack" aria-label="Volver a la partida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h1>Partida en pausa</h1></header>
+  <div class="panel menu-actions"><button class="primary" id="continueGame">Continuar partida</button><button id="undo">↶ Deshacer movimiento</button><button id="flip">⇅ Girar tablero</button><button id="claim" hidden>Reclamar tablas</button><button id="pauseConfig">⚙ Configuración</button><button id="goHome">Volver al inicio</button></div>
+  <p class="note">Tu partida se conserva al volver al inicio. La máquina también se detiene mientras estás en el menú.</p>
+</section>
+<section id="settingsScreen" class="screen subscreen" hidden>
+  <header><button class="icon-btn" id="settingsBack" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h1>Configuración</h1></header>
+  <div class="panel"><div class="controls"><label>Modo de juego<select id="mode"><option value="ai">Contra la máquina</option><option value="local">Dos jugadores · local</option></select></label><label>Nivel de dificultad<select id="level"><option value="1">Principiante</option><option value="2" selected>Intermedio</option><option value="3">Avanzado</option></select></label><label>Juegas con<select id="color"><option value="1">Blancas</option><option value="-1">Negras</option><option value="0">Aleatorio</option></select></label><button class="primary" id="saveSettings">Guardar configuración</button></div></div>
+  <p class="note" id="settingsNote">Los cambios se aplicarán al comenzar una nueva partida. No afectan a la partida guardada.</p>
+</section>
+<section id="resultsScreen" class="screen subscreen results-screen" hidden>
+  <header><button class="icon-btn" id="resultsBack" aria-label="Volver al tablero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h1>Resultado de la partida</h1></header>
+  <div class="panel"><p id="resultStatus" class="results-status"></p><p id="resultInfo" class="results-caption"></p><div class="results-captures"><div><div class="caption">Capturas de blancas</div><div id="whiteCapt" class="captured"></div></div><div><div class="caption">Capturas de negras</div><div id="blackCapt" class="captured"></div></div></div><h2>Historial de movimientos</h2><div class="history" id="history"></div></div>
+  <div class="menu-actions" style="margin-top:14px"><button class="primary" id="resultsContinue">Volver a la partida</button><button id="resultsHome">Volver al inicio</button></div>
+</section>
+</main><dialog id="promotion"><h2>Promocionar peón</h2><div class="promos" id="promos"></div><button id="cancel" style="margin-top:12px">Cancelar</button></dialog><script>
 'use strict';
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎','.':''};
 const dirs={n:[-33,-31,-18,-14,14,18,31,33],b:[-17,-15,15,17],r:[-16,-1,1,16],k:[-17,-16,-15,-1,1,15,16,17],q:[-17,-16,-15,-1,1,15,16,17]};
@@ -35,11 +112,20 @@ function evaluate(s){let v=0;for(let i=0;i<128;i++){if(!on(i)||s.b[i]==='.')cont
 function ordered(s,moves){return moves.map(m=>[m,10*values[s.b[m[1]].toLowerCase()]-values[s.b[m[0]].toLowerCase()]+(m[2]?values[m[2]]:0)+(m[3]==='ep'?1000:0)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);}
 function search(s,d,a,b,ply){const moves=legal(s);if(!moves.length)return checked(s)?-100000+ply:0;if(insufficient(s)||s.half>=150)return 0;if(d===0)return evaluate(s);let best=-Infinity;for(const m of ordered(s,moves)){const val=-search(apply(s,m),d-1,-b,-a,ply+1);best=Math.max(best,val);a=Math.max(a,val);if(a>=b)break;}return best;}
 function aiMove(s,level){const moves=ordered(s,legal(s));let best=-Infinity,pick=moves[0],alpha=-Infinity;for(const m of moves){const score=-search(apply(s,m),level-1,-Infinity,-alpha,1)+(level===1?Math.random()*100:0);if(score>best){best=score;pick=m;}if(level!==1)alpha=Math.max(alpha,score);}return pick;}
-const $=id=>document.getElementById(id);let h=[start()],log=[],selected=-1,pending=null,mode='ai',level=2,human=1,flipped=false,claimed='',busy=false,timer=null,aiPhase='',preview=null,flight=[];const storage='club-ajedrez-v1';
-function save(){try{localStorage.setItem(storage,JSON.stringify({h,log,mode,level,human,flipped,claimed}));}catch{}}
-function restore(){try{const d=JSON.parse(localStorage.getItem(storage));if(d&&Array.isArray(d.h)&&d.h.length&&Array.isArray(d.log)&&d.log.length===d.h.length-1){({h,log,mode,level,human,flipped,claimed}=d);$('mode').value=mode;$('level').value=level;$('color').value=human;}}catch{}}
+const $=id=>document.getElementById(id);let h=[start()],log=[],selected=-1,pending=null,mode='ai',level=2,human=1,flipped=false,claimed='',busy=false,timer=null,aiPhase='',preview=null,flight=[];const storage='club-ajedrez-v1';let screen='home',settingsFrom='home',active=false,prefs={mode:'ai',level:2,color:1};const prefKey='club-ajedrez-settings-v1';
+function save(){try{localStorage.setItem(storage,JSON.stringify({h,log,mode,level,human,flipped,claimed,active}));}catch{}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(storage));if(d&&Array.isArray(d.h)&&d.h.length&&Array.isArray(d.log)&&d.log.length===d.h.length-1){({h,log,mode,level,human,flipped,claimed}=d);active=typeof d.active==='boolean'?d.active:log.length>0;prefs={mode,level,color:human};}}catch{}}
+function readPrefs(){try{const p=JSON.parse(localStorage.getItem(prefKey));if(p&&['ai','local'].includes(p.mode)&&[1,2,3].includes(p.level)&&[-1,0,1].includes(p.color))prefs=p;}catch{}}
+function writePrefs(){try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch{}}
+function openSettings(from){settingsFrom=from;$('mode').value=prefs.mode;$('level').value=String(prefs.level);$('color').value=String(prefs.color);syncSettings();navigate('settings');}
+function navigate(next){
+  if(next!=='game')stop();
+  screen=next;for(const name of ['home','game','menu','settings','results'])$(name+'Screen').hidden=name!==next;
+  render();
+  if(next==='game')schedule();
+}
 function syncSettings(){const ai=$('mode').value==='ai';$('level').disabled=!ai;$('color').disabled=!ai;}
-function render(){const s=h.at(-1),status=gameStatus(h),ended=status.done||!!claimed,moves=legal(s),targets=moves.filter(m=>m[0]===selected).map(m=>m[1]),last=log.at(-1)?.m,king=checked(s)?s.b.indexOf(s.t===1?'K':'k'):-1;$('status').textContent=claimed||(busy&&!ended?(aiPhase==='thinking'?'La máquina está pensando…':'La máquina está moviendo…'):status.text);$('status').classList.toggle('thinking',busy&&!ended);const lastAI=mode==='ai'?[...log].reverse().find(x=>x.color!==human):null;const names={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Dama',k:'Rey'};const lastPiece=lastAI?h[log.indexOf(lastAI)].b[lastAI.m[0]].toLowerCase():'';$('aiLast').textContent=mode==='ai'?(preview?'Máquina: '+names[s.b[preview[0]].toLowerCase()]+' · '+sq(preview[0])+' → '+sq(preview[1]):lastAI?'Último movimiento de la máquina: '+names[lastPiece]+' · '+sq(lastAI.m[0])+' → '+sq(lastAI.m[1])+' ('+lastAI.san+')':'La última jugada de la máquina aparecerá aquí.') : '';$('aiLast').hidden=mode!=='ai';$('flip').disabled=busy;const board=$('board');board.replaceChildren();for(let j=0;j<64;j++){const k=flipped?63-j:j,i=(k>>3)*16+(k&7),p=s.b[i],b=document.createElement('button');b.type='button';b.className='sq '+(((i>>4)+(i&7))%2?'dark':'light')+(side(p)===1?' white':' black')+(last&&last.slice(0,2).includes(i)?' last':'')+(selected===i?' selected':'')+(king===i?' check':'')+(targets.includes(i)?' target'+(p!=='.'?' capture':''):'');if(mode==='ai'&&last&&log.at(-1).color!==human&&last.slice(0,2).includes(i))b.classList.add('ai-last');if(preview&&i===preview[0])b.classList.add('ai-from');if(preview&&i===preview[1])b.classList.add('ai-to');b.dataset.square=i;const piece=document.createElement('span');piece.className='piece';piece.textContent=glyph[p];b.append(piece);b.setAttribute('aria-label',sq(i)+' '+({'k':'rey','q':'dama','r':'torre','b':'alfil','n':'caballo','p':'peón','.':'vacía'}[p.toLowerCase()])+(side(p)?side(p)===1?' blanco':' negro':''));if(j%8===0){const c=document.createElement('span');c.className='coord';c.textContent=8-(i>>4);b.append(c);}if(j>=56){const c=document.createElement('span');c.className='coord file';c.textContent=sq(i)[0];b.append(c);}b.onclick=()=>click(i);board.append(b);}
+function render(){const s=h.at(-1),status=gameStatus(h),ended=status.done||!!claimed,moves=legal(s),targets=moves.filter(m=>m[0]===selected).map(m=>m[1]),last=log.at(-1)?.m,king=checked(s)?s.b.indexOf(s.t===1?'K':'k'):-1;$('status').textContent=claimed||(busy&&!ended?(aiPhase==='thinking'?'La máquina está pensando…':'La máquina está moviendo…'):status.text);$('status').classList.toggle('thinking',busy&&!ended);$('gameMode').textContent=mode==='ai'?'Máquina · '+({1:'Fácil',2:'Medio',3:'Difícil'}[level]):'2 jugadores';$('moveCount').textContent='Jugada '+s.full;$('resumeGame').hidden=!active;$('resumeGame').textContent=ended?'Ver última partida':'Continuar partida';$('openResults').classList.toggle('finished',ended);$('resultsLabel').textContent=ended?'Ver resultado':'Resultado';$('resultStatus').textContent=ended?(claimed||status.text):'Partida en curso';$('resultInfo').textContent=(mode==='ai'?'Contra la máquina · '+(human===1?'Blancas':'Negras'):'Dos jugadores · local')+' · '+log.length+' movimientos'+(!ended?' · '+status.text:'');$('resultsContinue').textContent=ended?'Ver tablero':'Volver a la partida';const lastAI=mode==='ai'?[...log].reverse().find(x=>x.color!==human):null;const names={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Dama',k:'Rey'};const lastPiece=lastAI?h[log.indexOf(lastAI)].b[lastAI.m[0]].toLowerCase():'';$('aiLast').textContent=mode==='ai'?(preview?'Máquina: '+names[s.b[preview[0]].toLowerCase()]+' · '+sq(preview[0])+' → '+sq(preview[1]):lastAI?'Último movimiento de la máquina: '+names[lastPiece]+' · '+sq(lastAI.m[0])+' → '+sq(lastAI.m[1])+' ('+lastAI.san+')':'La última jugada de la máquina aparecerá aquí.') : '';$('aiLast').hidden=mode!=='ai';$('flip').disabled=busy;const board=$('board');board.replaceChildren();for(let j=0;j<64;j++){const k=flipped?63-j:j,i=(k>>3)*16+(k&7),p=s.b[i],b=document.createElement('button');b.type='button';b.className='sq '+(((i>>4)+(i&7))%2?'dark':'light')+(side(p)===1?' white':' black')+(last&&last.slice(0,2).includes(i)?' last':'')+(selected===i?' selected':'')+(king===i?' check':'')+(targets.includes(i)?' target'+(p!=='.'?' capture':''):'');if(mode==='ai'&&last&&log.at(-1).color!==human&&last.slice(0,2).includes(i))b.classList.add('ai-last');if(preview&&i===preview[0])b.classList.add('ai-from');if(preview&&i===preview[1])b.classList.add('ai-to');b.dataset.square=i;const piece=document.createElement('span');piece.className='piece';piece.textContent=glyph[p];b.append(piece);b.setAttribute('aria-label',sq(i)+' '+({'k':'rey','q':'dama','r':'torre','b':'alfil','n':'caballo','p':'peón','.':'vacía'}[p.toLowerCase()])+(side(p)?side(p)===1?' blanco':' negro':''));if(j%8===0){const c=document.createElement('span');c.className='coord';c.textContent=8-(i>>4);b.append(c);}if(j>=56){const c=document.createElement('span');c.className='coord file';c.textContent=sq(i)[0];b.append(c);}b.onclick=()=>click(i);board.append(b);}
 $('history').replaceChildren();for(let i=0;i<log.length;i+=2){for(const [j,t] of [String(i/2+1)+'.',log[i].san,log[i+1]?.san||''].entries()){const e=document.createElement('span');if(j===0)e.className='num';e.textContent=t;$('history').append(e);}}$('history').scrollTop=$('history').scrollHeight;$('whiteCapt').textContent=log.filter(x=>x.color===1).map(x=>glyph[x.captured]||'').join('')||'—';$('blackCapt').textContent=log.filter(x=>x.color===-1).map(x=>glyph[x.captured]||'').join('')||'—';$('undo').disabled=h.length===1||(mode==='ai'&&human===-1&&h.length===2);$('claim').hidden=!(status.claim&&!ended&&!busy);$('claim').textContent='Reclamar tablas · '+(status.claim||'');save();}
 function play(m){const s=h.at(-1);if(!legal(s).some(x=>key(x)===key(m)))return;log.push({m,san:san(s,m),captured:m[3]==='ep'?(s.t===1?'p':'P'):s.b[m[1]],color:s.t});h.push(apply(s,m));selected=-1;pending=null;render();schedule();}
 function click(i){const s=h.at(-1);if(busy||claimed||gameStatus(h).done||(mode==='ai'&&s.t!==human)||pending)return;if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}const choices=legal(s).filter(m=>m[0]===selected&&m[1]===i);if(choices.length===1)play(choices[0]);else if(choices.length>1){pending=choices;$('promos').replaceChildren();for(const m of choices){const b=document.createElement('button');b.textContent=glyph[s.t===1?m[2].toUpperCase():m[2]];b.onclick=()=>{$('promotion').close();play(m);};$('promos').append(b);}$('promotion').showModal();}else{selected=-1;render();}}
@@ -59,12 +145,33 @@ function animateComputer(m){
   timer=setTimeout(()=>{stop();play(m);},duration||250);
 }
 function schedule(){
-  stop();const s=h.at(-1);if(mode!=='ai'||s.t===human||gameStatus(h).done||claimed)return;
+  stop();const s=h.at(-1);if(screen!=='game'||mode!=='ai'||s.t===human||gameStatus(h).done||claimed)return;
   busy=true;aiPhase='thinking';render();const started=performance.now();
   timer=setTimeout(()=>{timer=null;const m=aiMove(s,level);if(!m){stop();render();return;}
     const wait=Math.max(0,({1:950,2:1250,3:1600}[level]||1250)+Math.random()*350-(performance.now()-started));
     timer=setTimeout(()=>{preview=m;aiPhase='preview';render();timer=setTimeout(()=>animateComputer(m),480);},wait);
   },70);
 }
-$('new').onclick=()=>{stop();mode=$('mode').value;level=+$('level').value;human=+$('color').value|| (Math.random()<.5?1:-1);flipped=mode==='ai'&&human===-1;h=[start()];log=[];selected=-1;pending=null;claimed='';render();schedule();};$('undo').onclick=()=>{stop();if(h.length<=1)return;do{h.pop();log.pop();}while(mode==='ai'&&h.length>1&&h.at(-1).t!==human);selected=-1;pending=null;claimed='';render();schedule();};$('flip').onclick=()=>{if(busy)return;flipped=!flipped;render();};$('claim').onclick=()=>{const st=gameStatus(h);if(st.claim&&!st.done&&!busy){claimed='Tablas · '+st.claim;render();}};$('cancel').onclick=()=>{$('promotion').close();pending=null;};$('promotion').addEventListener('cancel',()=>{pending=null;});$('mode').onchange=syncSettings;restore();syncSettings();render();schedule();
+function begin(){
+  if(active&&log.length&&!claimed&&!gameStatus(h).done&&!window.confirm('¿Empezar una nueva partida? Se reemplazará la partida guardada.'))return;
+  stop();mode=prefs.mode;level=prefs.level;human=prefs.color|| (Math.random()<.5?1:-1);flipped=mode==='ai'&&human===-1;h=[start()];log=[];selected=-1;pending=null;claimed='';active=true;navigate('game');
+}
+$('startGame').onclick=begin;
+$('resumeGame').onclick=()=>navigate(claimed||gameStatus(h).done?'results':'game');
+$('homeConfig').onclick=()=>openSettings('home');
+$('pauseGame').onclick=()=>{selected=-1;navigate('menu');};
+$('menuBack').onclick=$('continueGame').onclick=()=>navigate('game');
+$('goHome').onclick=()=>navigate('home');
+$('pauseConfig').onclick=()=>openSettings('menu');
+$('settingsBack').onclick=()=>navigate(settingsFrom);
+$('saveSettings').onclick=()=>{prefs={mode:$('mode').value,level:+$('level').value,color:+$('color').value};writePrefs();navigate(settingsFrom);};
+$('openResults').onclick=()=>{selected=-1;navigate('results');};
+$('resultsBack').onclick=$('resultsContinue').onclick=()=>navigate('game');
+$('resultsHome').onclick=()=>navigate('home');
+$('undo').onclick=()=>{stop();if(h.length<=1)return;do{h.pop();log.pop();}while(mode==='ai'&&h.length>1&&h.at(-1).t!==human);selected=-1;pending=null;claimed='';navigate('game');};
+$('flip').onclick=()=>{if(busy)return;flipped=!flipped;navigate('game');};
+$('claim').onclick=()=>{const st=gameStatus(h);if(st.claim&&!st.done&&!busy){claimed='Tablas · '+st.claim;navigate('results');}};
+$('cancel').onclick=()=>{$('promotion').close();pending=null;};$('promotion').addEventListener('cancel',()=>{pending=null;});$('mode').onchange=syncSettings;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('promotion').open)return;if(screen==='game')navigate('menu');else if(screen==='menu'||screen==='results')navigate('game');else if(screen==='settings')navigate(settingsFrom);});
+restore();readPrefs();navigate('home');
 </script></body></html>
